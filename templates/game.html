@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Guess The Number</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<!-- =====================================================
+     TOP RIGHT - COINS
+===================================================== -->
+<div class="coins-box">
+    🪙 {{ coins }}
+</div>
+<!-- =====================================================
+     TOP RIGHT - SHOP
+===================================================== -->
+<a href="/shop">
+    <button class="shop-btn">
+        🛒 Shop
+    </button>
+</a>
+<!-- =====================================================
+     TOP RIGHT - HOME
+===================================================== -->
+<a href="/" class="home-top-btn">
+    🏠
+</a>
+<!-- =====================================================
+     TOP LEFT - STREAK
+===================================================== -->
+<div class="streak-box">
+    🔥 {{ streak }}
+</div>
+<!-- =====================================================
+     MAIN GAME CONTAINER
+===================================================== -->
+<div class="container">
+
+    <!-- TITLE -->
+    <h1>
+        🎯 Guess The Number
+    </h1>
+    <!-- RANGE -->
+    <p>
+        Guess Number Between
+        <strong>
+            1 - {{ max_num }}
+        </strong>
+    </p>
+    <!-- USER -->
+    <h2>
+        Welcome,
+        {{ session['username'] }}
+        👋
+    </h2>
+    <!-- ATTEMPTS -->
+    <h3>
+        Attempts Used:
+        {{ attempts }}
+    </h3>
+    <!-- REMAINING -->
+    <h3>
+        Remaining Chances:
+        {{ remaining }}
+    </h3>
+    <!-- BEST SCORE -->
+    <h3>
+        🏆 Best Score:
+        {{ best_score if best_score else 'No Record Yet' }}
+    </h3>
+    <!-- =================================================
+         TIMER
+    ================================================== -->
+    {% if not game_over %}
+    <h3 class="timer-text">
+        ⏰ Time Left:
+        <span id="timer">
+            {{ timer_initial }}
+        </span>
+        sec
+    </h3>
+    {% endif %}
+    <!-- =================================================
+         PROGRESS BAR
+    ================================================== -->
+    <div class="progress-container">
+        <div class="progress-bar"
+             style="width: {{ (attempts / max_attempts * 100) }}%;">
+        </div>
+    </div>
+    <!-- =================================================
+         GUESS FORM
+    ================================================== -->
+    {% if not game_over %}
+    <form method="POST"
+          class="guess-form"
+          autocomplete="off">
+        <input
+            type="number"
+            name="guess"
+            placeholder="Enter your number"
+            required
+            min="1"
+            max="{{ max_num }}"
+            autofocus
+        >
+        <br><br>
+        <button
+            class="submit-btn"
+            type="submit">
+            🎯 Submit Guess
+        </button>
+    </form>
+    {% endif %}
+    <!-- =================================================
+         MESSAGE
+    ================================================== -->
+
+    {% if message %}
+    <h2 id="message">
+        {{ message }}
+    </h2>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         SHOP HINT
+    ================================================== -->
+
+    {% if hint %}
+
+    <div class="hint-box">
+
+        {{ hint }}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         REVEAL RANGE
+    ================================================== -->
+
+    {% if range_hint %}
+
+    <div class="range-box">
+
+        {{ range_hint }}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         ACHIEVEMENT
+    ================================================== -->
+
+    {% if game_over and badge %}
+
+    <div class="badge-box">
+
+        <div class="achievement-title">
+            🏆 Achievement Unlocked!
+        </div>
+
+        <div class="achievement-badge">
+            {{ badge }}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         ON FIRE
+    ================================================== -->
+
+    {% if game_over and on_fire %}
+
+    <div class="fire-box">
+
+        🔥 ON FIRE! AMAZING PERFORMANCE 🔥
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         GAME OVER BUTTONS
+    ================================================== -->
+
+    {% if game_over %}
+
+    <div class="button-group">
+
+
+        <!-- PLAY AGAIN -->
+
+        <a href="/restart">
+
+            <button class="restart-btn"
+                    type="button">
+
+                🔄 Play Again
+
+            </button>
+
+        </a>
+
+
+        <!-- LEADERBOARD -->
+
+        <a href="/leaderboard?next=/game">
+
+            <button class="leaderboard-btn"
+                    type="button">
+
+                🏆 Leaderboard
+
+            </button>
+
+        </a>
+
+
+        <!-- STATISTICS -->
+
+        <a href="/stats?next=/game">
+
+            <button class="stats-btn"
+                    type="button">
+
+                📊 Statistics
+
+            </button>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =================================================
+         DIFFICULTY
+    ================================================== -->
+
+    <p class="difficulty">
+
+        Difficulty:
+
+        <strong>
+            {{ session['difficulty'].capitalize() }}
+        </strong>
+
+    </p>
+
+
+</div>
+
+
+<!-- =====================================================
+     WIN SOUND
+===================================================== -->
+
+<audio id="winSound"
+       preload="auto">
+
+    <source
+        src="{{ url_for('static', filename='sounds/win.wav') }}"
+        type="audio/wav">
+
+</audio>
+
+
+<!-- =====================================================
+     CONFETTI LIBRARY
+===================================================== -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js">
+</script>
+
+
+<script>
+
+/* =====================================================
+   THEME SYSTEM
+===================================================== */
+
+function applyTheme(theme) {
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+
+    document.body.classList.add(
+        theme + "-theme"
+    );
+}
+
+
+/* =====================================================
+   PAGE LOAD
+===================================================== */
+
+window.addEventListener("load", function () {
+
+
+    /* -------------------------------------------------
+       LOAD SAVED THEME
+    ------------------------------------------------- */
+
+    const savedTheme =
+        localStorage.getItem("theme") || "purple";
+
+    applyTheme(savedTheme);
+
+
+    /* -------------------------------------------------
+       GAME STATUS
+    ------------------------------------------------- */
+
+    const gameOver =
+        {{ game_over | tojson }};
+
+
+    /* -------------------------------------------------
+       WIN ANIMATION + SOUND
+    ------------------------------------------------- */
+
+    const message =
+        {{ message | tojson }};
+
+
+    if (
+        gameOver === true &&
+        message &&
+        message.includes("You Won")
+    ) {
+
+
+        /* CONFETTI */
+
+        if (typeof confetti === "function") {
+
+            confetti({
+                particleCount: 400,
+                spread: 180,
+                startVelocity: 45,
+                origin: {
+                    y: 0.6
+                }
+            });
+
+        }
+
+
+        /* SOUND */
+
+        const sound =
+            document.getElementById("winSound");
+
+
+        if (sound) {
+
+            sound.currentTime = 0;
+
+            sound.play()
+                .then(function () {
+
+                    console.log(
+                        "Win sound playing"
+                    );
+
+                })
+                .catch(function (error) {
+
+                    console.log(
+                        "Browser blocked autoplay:",
+                        error
+                    );
+
+                });
+
+        }
+
+
+        /* STOP SAVED TIMER */
+
+        sessionStorage.removeItem(
+            "timeLeft"
+        );
+
+    }
+
+
+    /* -------------------------------------------------
+       GAME OVER
+    ------------------------------------------------- */
+
+    if (
+        gameOver === true
+    ) {
+
+        sessionStorage.removeItem(
+            "timeLeft"
+        );
+
+    }
+
+
+    /* -------------------------------------------------
+       TIMER
+    ------------------------------------------------- */
+
+    if (
+        gameOver === false
+    ) {
+
+
+        const timerElement =
+            document.getElementById("timer");
+
+
+        if (!timerElement) {
+            return;
+        }
+
+
+        /* ---------------------------------------------
+           GET SAVED TIMER
+        --------------------------------------------- */
+
+        let savedTime =
+            sessionStorage.getItem(
+                "timeLeft"
+            );
+
+
+        let timeLeft;
+
+
+        /* ---------------------------------------------
+           FIRST TIME GAME
+        --------------------------------------------- */
+
+        if (
+            savedTime === null
+        ) {
+
+            timeLeft =
+                parseInt(
+                    "{{ timer_initial }}"
+                );
+
+        }
+
+        else {
+
+            timeLeft =
+                parseInt(savedTime);
+
+        }
+
+
+        /* Safety */
+
+        if (
+            isNaN(timeLeft) ||
+            timeLeft <= 0
+        ) {
+
+            timeLeft = 60;
+
+        }
+
+
+        /* Display current time */
+
+        timerElement.innerText =
+            timeLeft;
+
+
+        /* ---------------------------------------------
+           TIMER INTERVAL
+        --------------------------------------------- */
+
+        const timer =
+            setInterval(function () {
+
+
+                /* Decrease */
+
+                timeLeft--;
+
+
+                /* Save timer */
+
+                sessionStorage.setItem(
+                    "timeLeft",
+                    timeLeft
+                );
+
+
+                /* Display */
+
+                const currentTimer =
+                    document.getElementById(
+                        "timer"
+                    );
+
+
+                if (currentTimer) {
+
+                    currentTimer.innerText =
+                        timeLeft;
+
+                }
+
+
+                /* -------------------------------------
+                   TIME OVER
+                ------------------------------------- */
+
+                if (
+                    timeLeft <= 0
+                ) {
+
+
+                    clearInterval(
+                        timer
+                    );
+
+
+                    sessionStorage.removeItem(
+                        "timeLeft"
+                    );
+
+
+                    /* Go to Flask time-over route */
+
+                    window.location.href =
+                        "/time_over";
+
+                }
+
+
+            }, 1000);
+
+
+        /* ---------------------------------------------
+           STOP TIMER WHEN PAGE IS HIDDEN
+           --------------------------------------------- */
+
+        document.addEventListener(
+            "visibilitychange",
+            function () {
+
+                /*
+                 The timer uses sessionStorage,
+                 so when the player comes back,
+                 the saved remaining time is used.
+                */
+
+            }
+        );
+
+    }
+
+});
+document.addEventListener(
+    "keydown",
+    function (event) {
+        if (
+            event.key === "Enter"
+        ) {
+            const input =
+                document.querySelector(
+                    'input[name="guess"]'
+                );
+            if (
+                input &&
+                document.activeElement !== input
+            ) {
+                input.focus();
+            }
+        }
+    }
+);
+</script>
+</body>
+</html>

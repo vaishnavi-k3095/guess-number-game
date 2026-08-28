@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Game Statistics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body>
+
+<div class="stats-page">
+
+    <!-- TITLE -->
+    <h1 class="stats-title">
+        📊 Game Statistics
+    </h1>
+    <p class="stats-subtitle">
+        Track your gaming performance
+    </p>
+    <!-- STAT CARDS -->
+
+    <div class="stats-grid">
+
+        <!-- Total Games -->
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                🎮
+            </div>
+            <h3>
+                Total Games
+            </h3>
+            <h2>
+                {{ total_games }}
+            </h2>
+
+        </div>
+        <!-- Total Wins -->
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🏆
+            </div>
+
+            <h3>
+                Total Wins
+            </h3>
+
+            <h2>
+                {{ total_wins }}
+            </h2>
+
+        </div>
+
+
+        <!-- Best Score -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                ⭐
+            </div>
+
+            <h3>
+                Best Score
+            </h3>
+
+            <h2>
+                {{ best_score }}
+            </h2>
+
+            <p>
+                Fewest Attempts
+            </p>
+
+        </div>
+
+
+        <!-- Players -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+            <h3>
+                Players
+            </h3>
+
+            <h2>
+                {{ total_players }}
+            </h2>
+
+        </div>
+
+
+        <!-- Highest Streak -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🔥
+            </div>
+
+            <h3>
+                Highest Streak
+            </h3>
+
+            <h2>
+                {{ highest_streak }}
+            </h2>
+
+            <p>
+                Consecutive Wins
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- PERFORMANCE MESSAGE -->
+
+    {% if total_wins >= 10 %}
+
+    <div class="performance-box">
+        🔥 Amazing! You are becoming a Pro!
+    </div>
+
+    {% elif total_wins >= 5 %}
+
+    <div class="performance-box">
+        ⭐ Great performance! Keep going!
+    </div>
+
+    {% elif total_wins >= 1 %}
+
+    <div class="performance-box">
+        🎯 Good start! Play more to improve your rank.
+    </div>
+
+    {% else %}
+
+    <div class="performance-box">
+        🎮 Start playing to build your statistics!
+    </div>
+
+    {% endif %}
+
+
+    <!-- BUTTONS -->
+
+    <div class="stats-buttons">
+
+        <a href="{{ back_page }}">
+
+            <button class="back-stats-btn">
+                ↩️ Back
+            </button>
+
+        </a>
+
+
+        <a href="/">
+
+            <button class="home-stats-btn">
+                🏠 Home
+            </button>
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     THEME SCRIPT
+===================================================== -->
+
+<script>
+
+function applyTheme(theme) {
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+
+    document.body.classList.add(
+        theme + "-theme"
+    );
+}
+
+
+function loadTheme() {
+
+    const savedTheme =
+        localStorage.getItem("theme") || "purple";
+
+    applyTheme(savedTheme);
+}
+
+
+window.addEventListener(
+    "DOMContentLoaded",
+    loadTheme
+);
+
+</script>
+
+</body>
+</html>

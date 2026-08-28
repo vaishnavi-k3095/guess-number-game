@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Daily Reward</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="reward-page">
+
+    <div class="reward-card">
+
+        <div class="reward-icon">
+            🎁
+        </div>
+
+        <h1>Daily Reward</h1>
+
+        <p>Come back every day and collect your reward!</p>
+
+        {% if claimed %}
+
+            <div class="reward-success">
+
+                <h2>🎉 Reward Claimed!</h2>
+
+                <h1>+{{ reward }} 🪙</h1>
+
+            </div>
+
+        {% else %}
+
+            <div class="reward-locked">
+
+                <h2>⏰ Already Claimed</h2>
+
+                <p>Come back tomorrow!</p>
+
+            </div>
+
+        {% endif %}
+
+        <h2>
+            🪙 Your Coins: {{ coins }}
+        </h2>
+
+        <p class="reward-message">
+            {{ message }}
+        </p>
+
+        <br>
+
+        <a href="/">
+            <button class="back-btn">
+                🏠 Back to Home
+            </button>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+function applyTheme(theme){
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+
+    document.body.classList.add(theme + "-theme");
+}
+
+let savedTheme =
+    localStorage.getItem("theme") || "purple";
+
+applyTheme(savedTheme);
+
+</script>
+
+</body>
+</html>

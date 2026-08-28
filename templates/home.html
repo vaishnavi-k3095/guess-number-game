@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Number Guessing Game</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="theme-selector">
+    <select id="themeSelect" onchange="changeTheme()">
+        <option value="purple">💜 Purple</option>
+        <option value="dark">🌙 Dark</option>
+        <option value="ocean">🌊 Ocean</option>
+        <option value="forest">🌲 Forest</option>
+        <option value="light">☀️ Light</option>
+    </select>
+</div>
+
+<div class="container">
+
+    <h1>🎮 Number Guessing Game</h1>
+
+    <form action="/start" method="POST">
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Enter Your Name"
+            required>
+
+        <br><br>
+        <label>Select Difficulty</label>
+
+    <br><br>
+    <select name="difficulty" required>
+        <option value="easy">Easy (1-50)</option>
+        <option value="medium">Medium (1-100)</option>
+        <option value="hard">Hard (1-500)</option>
+    </select>
+    <br><br>
+
+    <button class="start-btn" type="submit">
+        🚀 Start Game
+    </button> 
+    </form>
+    <br>
+    <a href="/daily_reward">
+        <button class="reward-btn">
+            🎁 Daily Reward
+        </button>
+    </a>
+
+</div>
+
+<script>
+
+function changeTheme(){
+
+    let theme = document.getElementById("themeSelect").value;
+
+    localStorage.setItem("theme", theme);
+
+    applyTheme(theme);
+}
+
+function applyTheme(theme){
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+
+    if(theme === "purple"){
+        document.body.classList.add("purple-theme");
+    }
+
+    else if(theme === "dark"){
+        document.body.classList.add("dark-theme");
+    }
+
+    else if(theme === "ocean"){
+        document.body.classList.add("ocean-theme");
+    }
+
+    else if(theme === "forest"){
+        document.body.classList.add("forest-theme");
+    }
+
+    else if(theme === "light"){
+        document.body.classList.add("light-theme");
+    }
+}
+
+let savedTheme = localStorage.getItem("theme") || "purple";
+
+document.getElementById("themeSelect").value = savedTheme;
+
+applyTheme(savedTheme);
+
+</script>
+
+</body>
+</html>

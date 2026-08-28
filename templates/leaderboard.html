@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Ultimate Leaderboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     MAIN LEADERBOARD PAGE
+===================================================== -->
+
+<div class="leaderboard-page">
+
+
+    <!-- =================================================
+         TITLE
+    ================================================== -->
+
+    <h1 class="leaderboard-title">
+        🏆 Ultimate Leaderboard
+    </h1>
+
+    <p class="leaderboard-subtitle">
+        Compete. Win. Level Up. Become the Legend!
+    </p>
+
+
+    <!-- =================================================
+         TOP PLAYER CARDS
+    ================================================== -->
+
+    <div class="top-cards">
+
+
+        <!-- =================================================
+             RICHEST PLAYER
+        ================================================== -->
+
+        <div class="top-card richest-card">
+
+            <div class="card-icon">
+                💰
+            </div>
+
+            <h3>
+                Richest Player
+            </h3>
+
+            {% if richest %}
+
+            <h2>
+                {{ richest["username"] }}
+            </h2>
+
+            <p>
+                🪙 {{ richest["coins"] }} Coins
+            </p>
+
+            {% else %}
+
+            <p>
+                No data yet
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             MOST WINS
+        ================================================== -->
+
+        <div class="top-card winner-card">
+
+            <div class="card-icon">
+                👑
+            </div>
+
+            <h3>
+                Most Wins
+            </h3>
+
+            {% if top_player %}
+
+            <h2>
+                {{ top_player["username"] }}
+            </h2>
+
+            <p>
+                🏆 {{ top_player["wins"] }} Wins
+            </p>
+
+            {% else %}
+
+            <p>
+                No data yet
+            </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- =================================================
+             HIGHEST STREAK
+        ================================================== -->
+
+        <div class="top-card streak-card">
+
+            <div class="card-icon">
+                🔥
+            </div>
+
+            <h3>
+                Highest Streak
+            </h3>
+
+            {% if streak_player %}
+
+            <h2>
+                {{ streak_player["username"] }}
+            </h2>
+
+            <p>
+                🔥 {{ streak_player["highest_streak"] }} Wins
+            </p>
+
+            {% else %}
+
+            <p>
+                No data yet
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         LEADERBOARD TABLE
+    ================================================== -->
+
+    <div class="leaderboard-container">
+
+        <table class="leaderboard-table">
+
+
+            <!-- =================================================
+                 TABLE HEADER
+            ================================================== -->
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Rank
+                    </th>
+
+                    <th>
+                        Player
+                    </th>
+
+                    <th>
+                        Wins
+                    </th>
+
+                    <th>
+                        Level
+                    </th>
+
+                    <th>
+                        XP
+                    </th>
+
+                    <th>
+                        Coins
+                    </th>
+
+                    <th>
+                        Best Streak
+                    </th>
+
+                    <th>
+                        Rank Badge
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <!-- =================================================
+                 TABLE BODY
+            ================================================== -->
+
+            <tbody>
+
+
+                {% if players %}
+
+
+                    {% for player in players %}
+
+                    <tr>
+
+
+                        <!-- ==============================
+                             RANK
+                        =============================== -->
+
+                        <td class="rank">
+
+                            {% if loop.index == 1 %}
+
+                                🥇
+
+                            {% elif loop.index == 2 %}
+
+                                🥈
+
+                            {% elif loop.index == 3 %}
+
+                                🥉
+
+                            {% else %}
+
+                                #{{ loop.index }}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             PLAYER
+                        =============================== -->
+
+                        <td class="player-name">
+
+                            {% if loop.index == 1 %}
+
+                                👑
+
+                            {% endif %}
+
+                            {{ player["username"] }}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             WINS
+                        =============================== -->
+
+                        <td>
+
+                            🏆
+                            {{ player["wins"] }}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             LEVEL
+                        =============================== -->
+
+                        <td>
+
+                            ⭐
+                            Level
+                            {{ player["level"] }}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             XP
+                        =============================== -->
+
+                        <td>
+
+                            ⭐
+                            {{ player["xp"] }}
+                            XP
+
+                        </td>
+
+
+                        <!-- ==============================
+                             COINS
+                        =============================== -->
+
+                        <td>
+
+                            🪙
+                            {{ player["coins"] }}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             HIGHEST STREAK
+                        =============================== -->
+
+                        <td>
+
+                            🔥
+                            {{ player["highest_streak"] }}
+
+                        </td>
+
+
+                        <!-- ==============================
+                             BADGE
+                        =============================== -->
+
+                        <td>
+
+                            {% if player["wins"] >= 50 %}
+
+                                <span class="rank-badge legend-badge">
+                                    👑 Legend
+                                </span>
+
+                            {% elif player["wins"] >= 25 %}
+
+                                <span class="rank-badge master-badge">
+                                    💎 Master
+                                </span>
+
+                            {% elif player["wins"] >= 10 %}
+
+                                <span class="rank-badge pro-badge">
+                                    🔥 Pro
+                                </span>
+
+                            {% elif player["wins"] >= 5 %}
+
+                                <span class="rank-badge expert-badge">
+                                    ⭐ Expert
+                                </span>
+
+                            {% else %}
+
+                                <span class="rank-badge beginner-badge">
+                                    🎯 Beginner
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                    </tr>
+
+                    {% endfor %}
+
+
+                {% else %}
+
+                    <!-- =================================================
+                         NO DATA
+                    ================================================== -->
+
+                    <tr>
+
+                        <td colspan="8"
+                            class="no-data">
+
+                            🎮 No players yet.
+
+                            <br>
+
+                            Win your first game
+                            to appear on the leaderboard!
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- =================================================
+         BUTTONS
+    ================================================== -->
+
+    <div class="leaderboard-buttons">
+
+
+        <!-- BACK -->
+
+        <a href="{{ back_page }}">
+
+            <button class="back-game-btn"
+                    type="button">
+
+                ↩️ Back
+
+            </button>
+
+        </a>
+
+
+        <!-- HOME -->
+
+        <a href="/">
+
+            <button class="home-btn"
+                    type="button">
+
+                🏠 Home
+
+            </button>
+
+        </a>
+
+
+    </div>
+
+
+</div>
+
+
+<!-- =====================================================
+     THEME SCRIPT
+===================================================== -->
+<script>
+
+function applyTheme(theme) {
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+    document.body.classList.add(
+        theme + "-theme"
+    );
+}
+function loadSavedTheme() {
+    const savedTheme =
+        localStorage.getItem("theme") || "purple";
+
+    applyTheme(savedTheme);
+}
+window.addEventListener(
+    "DOMContentLoaded",
+    loadSavedTheme
+);
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Coin Shop</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     COINS
+===================================================== -->
+
+<div class="shop-coins-box">
+    🪙 {{ coins }} Coins
+</div>
+
+
+<!-- =====================================================
+     MAIN SHOP CONTAINER
+===================================================== -->
+
+<div class="container shop-container">
+
+
+    <!-- TITLE -->
+
+    <h1 class="shop-title">
+        🛒 Coin Shop
+    </h1>
+
+
+    <p class="shop-subtitle">
+        Use your coins to get useful power-ups!
+    </p>
+
+
+    <!-- =================================================
+         SHOP GRID
+    ================================================== -->
+
+    <div class="shop-grid">
+
+
+        <!-- =============================================
+             HINT
+        ============================================== -->
+
+        <div class="shop-card hint-card">
+
+            <div class="shop-icon">
+                💡
+            </div>
+
+            <h2>
+                Hint
+            </h2>
+
+            <p>
+                Reveal whether the secret number is
+                <strong>Even or Odd</strong>.
+            </p>
+
+            <div class="price">
+                🪙 10 Coins
+            </div>
+
+            <a href="/buy_hint">
+
+                <button class="buy-btn hint-buy-btn"
+                        type="button">
+
+                    💡 Buy Hint
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =============================================
+             EXTRA TIME
+        ============================================== -->
+
+        <div class="shop-card time-card">
+
+            <div class="shop-icon">
+                ⏰
+            </div>
+
+            <h2>
+                Extra Time
+            </h2>
+
+            <p>
+                Get <strong>+10 Seconds</strong>
+                added to your current game timer.
+            </p>
+
+            <div class="price">
+                🪙 15 Coins
+            </div>
+
+            <a href="/buy_time">
+
+                <button class="buy-btn time-buy-btn"
+                        type="button">
+
+                    ⏰ Buy Extra Time
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =============================================
+             EXTRA LIFE
+        ============================================== -->
+
+        <div class="shop-card life-card">
+
+            <div class="shop-icon">
+                ❤️
+            </div>
+
+            <h2>
+                Extra Life
+            </h2>
+
+            <p>
+                Get <strong>+1 Attempt</strong>
+                in your current game.
+            </p>
+
+            <div class="price">
+                🪙 25 Coins
+            </div>
+
+            <a href="/buy_life">
+
+                <button class="buy-btn life-buy-btn"
+                        type="button">
+
+                    ❤️ Buy Extra Life
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =============================================
+             REVEAL RANGE
+        ============================================== -->
+
+        <div class="shop-card range-card">
+
+            <div class="shop-icon">
+                🔍
+            </div>
+
+            <h2>
+                Reveal Range
+            </h2>
+
+            <p>
+                Reveal a range around
+                the secret number.
+            </p>
+
+            <div class="price">
+                🪙 30 Coins
+            </div>
+
+            <a href="/buy_range">
+
+                <button class="buy-btn range-buy-btn"
+                        type="button">
+
+                    🔍 Reveal Range
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================================
+         BACK TO GAME
+    ================================================== -->
+
+    <a href="/game"
+       class="back-game-link">
+
+        <button class="back-btn"
+                type="button">
+
+            🎮 Back To Game
+
+        </button>
+
+    </a>
+
+
+</div>
+
+
+<!-- =====================================================
+     THEME SCRIPT
+===================================================== -->
+<script>
+
+function applyTheme(theme) {
+
+    document.body.classList.remove(
+        "purple-theme",
+        "dark-theme",
+        "ocean-theme",
+        "forest-theme",
+        "light-theme"
+    );
+
+    document.body.classList.add(
+        theme + "-theme"
+    );
+}
+function loadTheme() {
+
+    const savedTheme =
+        localStorage.getItem("theme") || "purple";
+
+    applyTheme(savedTheme);
+}
+window.addEventListener(
+    "DOMContentLoaded",
+    loadTheme
+);
+</script>
+</body>
+</html>
